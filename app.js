@@ -63,6 +63,12 @@ if (wrap) {
   }, { threshold: 0.01 }).observe(wrap);
 }
 
+/* ---- product films: play while in view, still picture with reduced motion ---- */
+const filmIO = new IntersectionObserver((entries) => {
+  entries.forEach((e) => playPause(e.target, e.isIntersecting && !reducedMotion.matches));
+}, { threshold: 0.3 });
+document.querySelectorAll('.product-media video').forEach((v) => filmIO.observe(v));
+
 /* ---- reveal-on-scroll ---- */
 const io = new IntersectionObserver((entries) => {
   entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
