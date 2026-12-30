@@ -1,7 +1,7 @@
 # Ro-ad website
 
 Plain HTML, CSS and JavaScript. No build step or runtime dependencies.
-Hosted at https://ride-on-ad-technology.github.io/ro-ad.tech/.
+Hosted on GitHub Pages at https://ro-ad.tech/ (domain set in CNAME).
 
 ## Run and check
 
