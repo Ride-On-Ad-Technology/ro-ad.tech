@@ -11,5 +11,4 @@
   <rect width="1600" height="900" fill="url(#bg)"/>
   <rect x="640" y="300" width="320" height="200" rx="18" fill="url(#scr)" opacity="0.55" filter="url(#g)"/>
   <rect x="648" y="306" width="304" height="188" rx="14" fill="url(#scr)"/>
-  <text x="56" y="840" fill="#ffffff" opacity="0.55" font-family="-apple-system,Segoe UI,Roboto,sans-serif" font-size="30" letter-spacing="3">BACKSEAT · DHAKA — drop hero.mp4 here</text>
 </svg>

@@ -1,53 +1,63 @@
-# Ro-ad — landing page
+# Ro-ad website
 
-Simple, dependency-free marketing landing page for Ro-ad (company: Ro-ad Tech; in-car ad screens, Dhaka).
-Plain HTML/CSS/JS, no build step.
+Plain HTML, CSS and JavaScript. No build step or runtime dependencies.
+Hosted at https://ride-on-ad-technology.github.io/ro-ad.tech/.
 
-## Run
+## Run and check
 
+From this repository, run:
 ```sh
-cd landing
-python3 -m http.server 8080   # then open http://127.0.0.1:8080/
+python3 -m http.server 8127 --bind 127.0.0.1
+python3 tools/check.py
 ```
-(Opening `index.html` directly also works, but a server is better for video playback.)
+Open http://127.0.0.1:8127/. Links work at a domain root and under /ro-ad.tech/.
+The standard-library checker verifies local files and anchors, placeholder links,
+identical navigation/footer apart from current-page markers, unique metadata,
+one h1 per page, current-page marks and removal of the old email.
+Navigation and footer are static HTML repeated in every page: update all together.
 
-## Sections (top to bottom)
+## Pages
 
-1. **Nav** — logo left, links right, turns solid once you scroll off the hero.
-2. **Hero** — top-left title + subtitle; the video peeks at the bottom so you scroll into it.
-3. **Scroll video stage** — a sticky full-screen video. As you scroll it reveals to full-bleed,
-   the first caption fades over the car shot, then it **crossfades to the CNG clip** with a second caption.
-4. **Matrix** — the six promises, each with a detail.
-5. **How it works** — three steps.
-6. **Stats band** — count-up numbers (placeholders).
-7. **Contact** — form that opens a pre-filled email (no backend yet).
-8. **Footer**.
+- index.html: original hero wording, scroll film, product summary, contact link.
+- product.html: central control, offline playback, passenger sensing, both films.
+- contact.html: email address and a form that opens an email draft.
+- pricing.html, coverage.html, proof-of-play.html, case-studies.html, ad-specs.html.
+- partner.html, how-it-pays.html, support.html, driver-faq.html.
+- about.html, careers.html, press.html.
+- privacy.html, terms.html, cookies.html: plain drafts with review comments.
+- 404.html: recovery links for unknown pages.
 
-## Drop in the real videos
+## Content and privacy
 
-Put two files in `assets/` (the page already points at them):
+Contact: business@ro-ad.tech, including the footer and app.js.
+The form prepares a mailto draft. It sends no requests and saves no entries.
+The visitor reviews and sends the draft in their email program.
+The site uses no analytics, cookies or browser storage. GitHub Pages hosts it.
+Google Fonts loads Plus Jakarta Sans; films are served as local files.
 
-- `assets/hero.mp4` — the backseat / car shot (camera pulls back to reveal the ad screen).
-- `assets/cng.mp4` — the CNG (auto-rickshaw) shot.
+Product wording was checked against roadOs docs and player code.
+GPS is available rather than guaranteed. Saved videos play offline; records send
+later. Ultrasonic passenger sensing uses no camera or microphone. Playback
+records do not measure attention or audience size. No customers, results, prices,
+fleet totals, earnings, jobs or social accounts are invented.
 
-Encode short, silent, loopable clips, e.g.:
+The owner must confirm current availability and commercial terms, supply real
+case studies when available, confirm any final creative requirements, and have
+Privacy, Terms and Cookies reviewed by a lawyer.
 
+## Design and browser review
+
+Shared styles: styles.css. app.js retains the home film's car, statement and CNG
+scroll sequence. Reduced motion shows static posters and captions with no
+autoplay. Product films have native controls. assets/*.mp4 are unchanged.
+
+tools/screenshots.mjs uses Node built-ins and a local headless Chrome debugging
+endpoint, without adding site dependencies. With the HTTP server running:
 ```sh
-ffmpeg -i source.mov -an -vf "scale=1920:-2" -c:v libx264 -crf 23 -movflags +faststart -t 8 assets/hero.mp4
+"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --remote-debugging-port=9337 --user-data-dir="$(mktemp -d /tmp/ro-ad-chrome.XXXXXX)" --no-first-run --no-default-browser-check about:blank
+node tools/screenshots.mjs
 ```
-
-Until then, the gradient SVG posters in `assets/` stand in.
-
-## Edit the copy / numbers
-
-- Headlines, captions and card text: in `index.html`.
-- Stat numbers: the `data-to` / `data-suffix` attributes on the `.stat-num` spans.
-- Contact email: the `mailto:` address in `app.js` (currently `hello@road.example`).
-- Colors / spacing: CSS variables at the top of `styles.css` (`--accent` is the Ro-ad amber).
-
-## Scroll-timing knobs
-
-All in `app.js` `update()`:
-- `--r` reveal ramp, `--cng` crossfade window (`step(0.46, 0.58, p)`),
-- caption fade windows in the two `capOpacity(...)` calls.
-Make the `.stage-wrap` taller/shorter in `styles.css` (`height: 320vh`) to slow/speed the whole sequence.
+It captures every page at 1280 and 375 pixels, the film phases and reduced-motion
+evidence, and checks overflow, JS errors and form labels. Results live in the
+Git-ignored screenshots/review/ folder. Override CHROME_PORT, SITE_URL and
+SCREENSHOT_DIR if needed.

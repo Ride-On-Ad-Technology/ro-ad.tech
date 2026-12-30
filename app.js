@@ -1,6 +1,7 @@
 // Road landing — scroll-driven video stage + reveals. Vanilla, no deps.
 'use strict';
 
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 // smooth 0..1 ramp between edges e0 and e1
 const step = (e0, e1, x) => { const t = clamp((x - e0) / (e1 - e0), 0, 1); return t * t * (3 - 2 * t); };
@@ -25,7 +26,7 @@ const playPause = (v, on) => { if (!v) return; if (on) { if (v.paused) safePlay(
 let ticking = false;
 function update() {
   ticking = false;
-  if (!wrap) return;
+  if (!wrap || reducedMotion.matches) { playPause(vCar, false); playPause(vCng, false); return; }
   const len = wrap.offsetHeight - window.innerHeight;
   const p = clamp((window.scrollY - wrap.offsetTop) / (len || 1), 0, 1);
 
@@ -53,6 +54,7 @@ function update() {
 function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(update); } }
 window.addEventListener('scroll', onScroll, { passive: true });
 window.addEventListener('resize', onScroll);
+reducedMotion.addEventListener('change', onScroll);
 
 // pause both clips while the stage is off screen (saves battery); update() starts the right one
 if (wrap) {
@@ -71,25 +73,10 @@ document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
 const nav = document.getElementById('nav');
 const navIO = new IntersectionObserver(([e]) => nav.classList.toggle('scrolled', !e.isIntersecting),
   { rootMargin: '-60px 0px 0px 0px' });
-navIO.observe(document.getElementById('top'));
+const topMarker = document.getElementById('top');
+if (topMarker) navIO.observe(topMarker); else nav.classList.add('scrolled');
 
-/* ---- count-up stats when they enter view ---- */
-function countUp(el) {
-  const to = +el.dataset.to, suffix = el.dataset.suffix || '';
-  const dur = 1200, t0 = performance.now();
-  (function tick(now) {
-    const k = clamp((now - t0) / dur, 0, 1);
-    const val = Math.round(to * (1 - Math.pow(1 - k, 3)));
-    el.textContent = val.toLocaleString() + suffix;
-    if (k < 1) requestAnimationFrame(tick);
-  })(t0);
-}
-const statIO = new IntersectionObserver((entries) => {
-  entries.forEach((e) => { if (e.isIntersecting) { countUp(e.target); statIO.unobserve(e.target); } });
-}, { threshold: 0.6 });
-document.querySelectorAll('.stat-num').forEach((el) => statIO.observe(el));
-
-/* ---- contact form -> mailto (no backend; swap for a real endpoint later) ---- */
+/* ---- contact form: prepare a draft in the visitor’s email program ---- */
 const form = document.getElementById('contactForm');
 if (form) form.addEventListener('submit', (ev) => {
   ev.preventDefault();
@@ -97,17 +84,13 @@ if (form) form.addEventListener('submit', (ev) => {
   const body = `Name: ${f.get('name')}\nEmail: ${f.get('email')}\n\n${f.get('message') || ''}`;
   const btn = form.querySelector('button');
   btn.textContent = 'Opening email…'; btn.classList.add('sent');
-  window.location.href = `mailto:hello@road.example?subject=${encodeURIComponent('Campaign enquiry')}&body=${encodeURIComponent(body)}`;
-  setTimeout(() => { btn.textContent = 'Start a campaign'; btn.classList.remove('sent'); }, 2500);
+  document.getElementById('formStatus').textContent = 'Your email program should open a draft. Review it and send it there, or email business@ro-ad.tech directly.';
+  window.location.href = `mailto:business@ro-ad.tech?subject=${encodeURIComponent('Campaign enquiry')}&body=${encodeURIComponent(body)}`;
+  setTimeout(() => { btn.textContent = 'Open email draft'; btn.classList.remove('sent'); }, 2500);
 });
 
 /* ---- stagger: number the reveal children of each .stagger container ---- */
 document.querySelectorAll('.stagger').forEach((c) =>
   c.querySelectorAll('.reveal').forEach((el, i) => el.style.setProperty('--i', i)));
-
-/* ---- haptics on tap (mobile; no-op where unsupported) ---- */
-const haptic = (ms) => { try { navigator.vibrate && navigator.vibrate(ms); } catch (_) {} };
-document.querySelectorAll('.btn-primary,.nav-cta,.btn-text,.nav-links a,.contact-form button')
-  .forEach((b) => b.addEventListener('pointerdown', () => haptic(9)));
 
 update();
