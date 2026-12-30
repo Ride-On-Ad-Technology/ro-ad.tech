@@ -1,7 +1,7 @@
 # Ro-ad website
 
 Plain HTML, CSS and JavaScript. No build step or runtime dependencies.
-Hosted on GitHub Pages at https://ro-ad.tech/ (domain set in CNAME).
+Live at https://ro-ad.tech/, hosted on Vercel, which deploys every push to `main`.
 
 ## Run and check
 
@@ -32,7 +32,7 @@ Navigation and footer are static HTML repeated in every page: update all togethe
 Contact: business@ro-ad.tech, including the footer and app.js.
 The form prepares a mailto draft. It sends no requests and saves no entries.
 The visitor reviews and sends the draft in their email program.
-The site uses no analytics, cookies or browser storage. GitHub Pages hosts it.
+The site uses no analytics, cookies or browser storage. Vercel hosts it.
 Google Fonts loads Plus Jakarta Sans; films are served as local files.
 
 Product wording was checked against roadOs docs and player code.
